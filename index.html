@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bodus">
+<meta name="theme-color" content="#E4E9EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12181D" media="(prefers-color-scheme: dark)">
+<title>Bodus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E4E9EC; --surface:#F6F8F9; --ink:#18232C; --muted:#56636E;
+  --line:#C9D2D8; --mat:#CDD5DB; --seam:#B5C0C7; --accent:#2846C8; --on-accent:#FFFFFF;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12181D; --surface:#1B232A; --ink:#E5EBEF; --muted:#94A1AB;
+    --line:#2C3741; --mat:#26313A; --seam:#34414C; --accent:#8EA2FF; --on-accent:#0E1530;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12181D; --surface:#1B232A; --ink:#E5EBEF; --muted:#94A1AB;
+  --line:#2C3741; --mat:#26313A; --seam:#34414C; --accent:#8EA2FF; --on-accent:#0E1530;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Bricolage Grotesque","Avenir Next","Helvetica Neue",system-ui,-apple-system,sans-serif;
+  font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:560px;margin:0 auto;padding:28px 20px 56px}
+
+h1{font-size:clamp(56px,18vw,84px);font-weight:800;letter-spacing:-0.045em;line-height:.88;margin:12px 0 10px}
+.lede{color:var(--muted);margin:0 0 28px;max-width:34ch}
+
+/* figure */
+.fig{display:block;width:100%;height:auto}
+.fig .mat{fill:var(--mat)}
+.fig .seam{stroke:var(--seam);stroke-width:1.5}
+.fig .limb{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;stroke-width:7}
+.fig .far{opacity:.38}
+.fig .hl{stroke:var(--accent)}
+.fig .far.hl{opacity:.55}
+.fig .head{fill:var(--ink)}
+
+/* routine */
+.routine{background:var(--surface);border-radius:24px;padding:22px 18px 18px}
+.routine h2{font-size:30px;font-weight:800;letter-spacing:-0.02em;line-height:1.05;margin:0 0 6px}
+.meta{color:var(--muted);font-size:15px;margin:0}
+.moves{list-style:none;padding:0;margin:18px 0 16px;counter-reset:mv}
+.moves li{counter-increment:mv}
+.move{display:grid;grid-template-columns:28px 104px 1fr;gap:12px;align-items:center;width:100%;
+  text-align:left;background:none;border:0;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.moves li:first-child .move{border-top:0}
+.move::before{content:counter(mv);font-weight:800;font-size:22px;color:var(--muted);font-variant-numeric:tabular-nums}
+.move b{display:block;font-size:19px;font-weight:600;line-height:1.2}
+.move span{display:block;color:var(--muted);font-size:14px;line-height:1.3;margin-top:2px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:600;cursor:pointer;
+  background:var(--accent);color:var(--on-accent)}
+.btn.quiet{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.note{font-size:14px;color:var(--muted);margin:12px 2px 0}
+details.settings{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details.settings summary{cursor:pointer;font-weight:600;list-style:none}
+details.settings summary::-webkit-details-marker{display:none}
+details.settings summary::after{content:" +";color:var(--muted)}
+details.settings[open] summary::after{content:" −"}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px}
+.grid2 label{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.grid2 input{font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+
+/* library */
+.lib h2{font-size:30px;font-weight:800;letter-spacing:-0.02em;margin:40px 0 4px}
+.lib h3{font-size:17px;font-weight:600;color:var(--muted);margin:14px 0 10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--surface);border:0;border-radius:18px;padding:12px 12px 14px;text-align:left;cursor:pointer}
+.tile b{display:block;font-weight:600;font-size:16px;line-height:1.2;margin-top:8px}
+
+/* overlays */
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 20px calc(env(safe-area-inset-bottom,0px) + 28px);
+  transform:translateY(100%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+.overlay.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.overlay,.overlay.open{transition:none}}
+.inner{max-width:560px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.link{background:none;border:0;padding:10px 4px;font-size:17px;font-weight:600;color:var(--accent);cursor:pointer}
+.stage{background:var(--surface);border-radius:24px;padding:18px 12px 10px;margin:8px 0 16px;position:relative}
+.play{position:absolute;right:12px;top:12px;background:var(--bg);border:0;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.sheet h2{font-size:clamp(34px,10vw,46px);font-weight:800;letter-spacing:-0.03em;line-height:1;margin:6px 0 10px}
+.sheet h3{font-size:19px;font-weight:600;margin:26px 0 8px}
+.sheet ol,.sheet ul{padding-left:1.3em;margin:0}
+.sheet li{margin:0 0 8px}
+.callout{background:var(--surface);border-left:4px solid var(--accent);border-radius:6px 14px 14px 6px;padding:12px 14px;margin-top:22px;font-size:15px}
+.source{color:var(--muted);font-size:14px;margin-top:22px}
+
+/* workout */
+.wo{display:flex;flex-direction:column}
+.wo .inner{display:flex;flex-direction:column;height:100%;width:100%}
+.wo-round{font-weight:600;font-variant-numeric:tabular-nums}
+.phase{font-size:17px;font-weight:600;color:var(--accent);margin:8px 0 0;min-height:1.4em}
+.wo h2{font-size:clamp(26px,7.5vw,38px);font-weight:800;letter-spacing:-0.03em;line-height:1.05;margin:2px 0 6px;min-height:2.1em;display:flex;align-items:flex-end}
+.wo .cue{color:var(--muted);margin:0;min-height:2.9em}
+.clock{font-size:clamp(64px,22vw,112px);font-weight:800;letter-spacing:-0.05em;line-height:1;font-variant-numeric:tabular-nums;margin:8px 0 6px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.controls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-top:auto;padding-top:20px}
+.controls .btn{padding:16px 8px;font-size:17px}
+.flash{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--accent);color:var(--on-accent);
+  font-weight:800;font-size:28px;padding:16px 26px;border-radius:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.flash.show{opacity:1}
+
+.routine+.routine{margin-top:16px}
+h2.section{font-size:30px;font-weight:800;letter-spacing:-0.02em;margin:36px 0 12px}
+#routines h2.section:first-child{margin-top:0}
+.move .fig{width:104px;height:58px}
+.thumb{aspect-ratio:2/1;display:flex}
+.thumb .fig{width:100%;height:100%}
+.unit{color:var(--muted);font-size:15px;margin:0 0 10px;min-height:1.4em}
+.sheet p{margin:0 0 12px;max-width:62ch}
+.sheet a{color:var(--accent);text-underline-offset:2px}
+.sources{font-size:15px;margin-top:4px!important}
+.btn:disabled{opacity:.4}
+
+/* fixed-size animation boxes */
+.wo .stage,.sheet .stage{display:flex;align-items:center;justify-content:center}
+.wo .stage{flex:none;height:clamp(140px,28vh,270px);margin:6px 0 10px}
+.sheet .stage{height:clamp(170px,34vh,300px)}
+.wo .stage .fig,.sheet .stage .fig{width:100%;height:100%}
+.wo .cue{min-height:2.9em;max-height:2.9em;overflow:hidden}
+/* tabs */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 20px;margin:0 -20px 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600;cursor:pointer;display:flex;gap:6px;align-items:center;color:var(--ink)}
+.tab .count{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on .count{color:inherit;opacity:.7}
+/* routine cards */
+.rcard{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:20px;padding:10px 12px 10px 10px;margin-bottom:12px}
+.rbody{flex:1;display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;background:none;border:0;text-align:left;padding:0;cursor:pointer;min-width:0}
+.rthumb{background:var(--bg);border-radius:12px;height:58px;display:flex;padding:4px}
+.rthumb .fig{width:100%;height:100%}
+.rbody b{display:block;font-size:19px;font-weight:600;line-height:1.2}
+.rbody span{display:block;color:var(--muted);font-size:14px;line-height:1.3;margin-top:3px}
+.rstart{flex:none;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:16px;padding:12px 14px;cursor:pointer}
+.empty{color:var(--muted)}
+.fig .roller{fill:var(--seam)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Bodus</h1>
+  <p class="lede">Your saved posts, turned into routines you can actually follow.</p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+  <section id="panel" class="lib" role="tabpanel"></section>
+</main>
+
+<div class="overlay sheet" id="routine" role="dialog" aria-modal="true" aria-labelledby="r-name"><div class="inner" id="routine-inner"></div></div>
+<div class="overlay sheet" id="detail" role="dialog" aria-modal="true" aria-labelledby="d-name"><div class="inner" id="detail-inner"></div></div>
+<div class="overlay wo" id="workout" role="dialog" aria-modal="true" aria-label="Workout"><div class="inner" id="wo-inner"></div></div>
+<div class="flash" id="flash" aria-live="assertive"></div>
+
+<script>
+/* ---------- poses ---------- */
+const D=[5,-3];
+function pose(o){const p=Object.assign({},o);for(const k of ['e','h','k','f']){if(!p[k+'F'])p[k+'F']=[p[k+'N'][0]+D[0],p[k+'N'][1]+D[1]];}return p;}
+
+const BEAR=pose({head:[175,106],sh:[160,116],hip:[110,118],eN:[161,142],hN:[162,168],kN:[114,157],fN:[78,167]});
+const STAND=pose({head:[154,26],sh:[152,42],hip:[150,92],eN:[153,68],hN:[155,92],kN:[150,130],fN:[150,168]});
+const VIEW_FLOOR='40 72 220 110', VIEW_STAND='70 8 165 176', VIEW_JUMP='60 -30 185 212';
+const VIEW_LUNGE='40 38 220 146';
+
+const PMR_POSE=pose({head:[62,161],sh:[80,163],hip:[128,163],eN:[104,166],hN:[126,167],kN:[166,164],fN:[204,163]});
+const PMR_GROUPS=[
+  ['Feet: curl your toes down hard',['legN','legF']],
+  ['Calves: point your toes away',['legN','legF']],
+  ['Thighs: press your knees straight',['legN','legF']],
+  ['Glutes: squeeze them together',['legN','legF']],
+  ['Stomach: brace as if for a punch',['torso']],
+  ['Hands: make tight fists',['armN','armF']],
+  ['Arms: bend your elbows and tense your biceps',['armN','armF']],
+  ['Shoulders: shrug them up to your ears',['torso','armN','armF']],
+  ['Face: scrunch everything to the middle',['torso']]
+];
+const PMR_SCRIPT=PMR_GROUPS.flatMap(([t,hl])=>[{text:t,secs:5,tone:520,hl},{text:'Release. Notice the difference.',secs:15,tone:330,hl:[]}]);
+
+const EXERCISES={
+  /* ---- strength ---- */
+  'push-ups':{
+    name:'Push ups',category:'Strength',
+    summary:'Lower your chest to the floor in a straight plank and push back up.',
+    steps:[
+      'Hands on the floor slightly wider than your shoulders, legs straight behind you, weight on your toes.',
+      'Squeeze your glutes and brace your stomach so your body is one straight line from head to heels.',
+      'Bend your elbows to lower your chest until it almost touches the floor. Elbows point back at about 45°, not straight out.',
+      'Push the floor away until your arms are straight again.'
+    ],
+    cues:[
+      'Hips move with your shoulders. If your hips sag or pike, the plank has gone.',
+      'Too hard for 15? Do them with knees on the floor and keep the same straight line from knees to head.'
+    ],
+    dose:'One rep: down and back up.',
+    still:1,
+    frames:[
+      {hold:200,ms:700,hl:['armN','armF'],p:pose({head:[176,120],sh:[160,126],hip:[112,146],eN:[161,147],hN:[162,168],kN:[86,156],fN:[62,166]})},
+      {hold:150,ms:600,hl:['armN','armF'],p:pose({head:[174,151],sh:[158,155],hip:[112,160],eN:[140,150],hN:[162,168],kN:[86,163],fN:[62,166]})}
+    ]
+  },
+  'squats':{
+    name:'Squats',category:'Strength',
+    summary:'Sit your hips back and down, then stand up through your whole foot.',
+    view:VIEW_STAND,
+    steps:[
+      'Stand with your feet about shoulder-width apart, toes turned out slightly.',
+      'Reach your arms forward for balance and sit your hips back and down, as if onto a low chair.',
+      'Go as low as you can while keeping your heels down and your chest up.',
+      'Push through your whole foot to stand back up.'
+    ],
+    cues:[
+      'Knees follow the direction of your toes; don’t let them cave inward.',
+      'Some forward lean is normal. The back stays long, not rounded.'
+    ],
+    dose:'One rep: down and back up.',
+    still:1,
+    frames:[
+      {hold:250,ms:700,hl:['legN','legF'],p:pose({head:[154,26],sh:[152,42],hip:[150,92],eN:[178,44],hN:[204,46],kN:[150,130],fN:[150,168]})},
+      {hold:200,ms:700,hl:['legN','legF'],p:pose({head:[170,68],sh:[162,82],hip:[142,128],eN:[188,84],hN:[214,86],kN:[178,140],fN:[150,168]})}
+    ]
+  },
+  'burpees':{
+    name:'Burpees',category:'Strength',
+    summary:'Squat, jump your feet back to a plank, jump them in, and jump up.',
+    view:VIEW_JUMP,
+    steps:[
+      'From standing, squat down and put your hands on the floor in front of your feet.',
+      'Jump or step your feet back into a high plank.',
+      'Jump or step your feet back in toward your hands.',
+      'Stand up and jump, reaching your arms overhead. Land softly and go straight into the next rep.'
+    ],
+    cues:[
+      'Keep the plank solid when your feet land; don’t let your hips drop.',
+      'Stepping instead of jumping is a fine way to get through all 10.'
+    ],
+    dose:'One rep: down, out, in, up.',
+    still:2,
+    frames:[
+      {hold:200,ms:350,hl:[],p:STAND},
+      {hold:100,ms:250,hl:[],p:pose({head:[190,88],sh:[178,100],hip:[140,130],eN:[180,134],hN:[182,166],kN:[176,138],fN:[150,168]})},
+      {hold:250,ms:250,hl:[],p:pose({head:[196,122],sh:[180,128],hip:[132,147],eN:[181,148],hN:[182,168],kN:[108,157],fN:[85,166]})},
+      {hold:100,ms:300,hl:[],p:pose({head:[190,88],sh:[178,100],hip:[140,130],eN:[180,134],hN:[182,166],kN:[176,138],fN:[150,168]})},
+      {hold:120,ms:300,hl:[],p:pose({head:[154,14],sh:[152,30],hip:[150,80],eN:[158,3],hN:[162,-22],kN:[150,118],fN:[150,154]})}
+    ]
+  },
+
+  /* ---- core ---- */
+  'sit-ups':{
+    name:'Sit ups',category:'Core',
+    summary:'Lying with knees bent, curl all the way up to sitting and roll back down.',
+    steps:[
+      'Lie on your back, knees bent, feet flat on the floor. Cross your arms over your chest.',
+      'Tuck your chin slightly and curl up, lifting your head, then shoulders, then back off the floor.',
+      'Come up until your chest is near your knees.',
+      'Roll back down with control, one section of the spine at a time.'
+    ],
+    cues:[
+      'Don’t yank on your neck. Arms stay crossed or hands lightly by your ears.',
+      'If your feet lift, tuck them under something or do crunches (shoulders only) instead.'
+    ],
+    dose:'One rep: up and back down.',
+    still:1,
+    frames:[
+      {hold:200,ms:800,hl:['torso'],p:pose({head:[56,160],sh:[72,163],hip:[120,163],eN:[92,150],hN:[82,152],kN:[146,132],fN:[168,167]})},
+      {hold:150,ms:800,hl:['torso'],p:pose({head:[146,104],sh:[138,118],hip:[120,163],eN:[128,138],hN:[146,130],kN:[146,132],fN:[168,167]})}
+    ]
+  },
+  'plank':{
+    name:'Plank',category:'Core',
+    summary:'Hold a straight line from head to heels on your forearms.',
+    steps:[
+      'Forearms on the floor, elbows under your shoulders, legs straight behind you on your toes.',
+      'Squeeze your glutes and pull your belly button gently toward your spine.',
+      'Hold one straight line from head to heels and keep breathing.'
+    ],
+    cues:[
+      'If your lower back starts to ache or your hips drop, rest and restart rather than hanging in it.',
+      'Look at the floor just ahead of your hands so your neck stays long.'
+    ],
+    dose:'Hold for the time shown.',
+    still:0,
+    frames:[
+      {hold:1500,ms:1200,hl:['torso'],p:pose({head:[176,135],sh:[160,141],hip:[112,153],eN:[160,168],hN:[186,168],kN:[86,160],fN:[62,166]})},
+      {hold:1500,ms:1200,hl:['torso'],p:pose({head:[176,134],sh:[160,140],hip:[112,152],eN:[160,168],hN:[186,168],kN:[86,160],fN:[62,166]})}
+    ]
+  },
+  'leg-kick-outs':{
+    name:'Leg kick outs',category:'Core',
+    summary:'Seated on your hands, kick both legs out long, then pull the knees back in.',
+    steps:[
+      'Sit on the floor and lean back onto your hands, fingers pointing toward your hips.',
+      'Lift your feet off the floor, knees bent and pulled in toward your chest.',
+      'Kick both legs out long and low while your chest leans back a little to balance.',
+      'Pull your knees back in. Keep your feet off the floor for the whole set.'
+    ],
+    cues:[
+      'Brace your stomach so your lower back doesn’t sag when the legs go long.',
+      'Only lower the legs as far as you can without your back arching.',
+      'Breathe out as you kick out.'
+    ],
+    dose:'Both legs together, continuous reps.',
+    still:1,
+    frames:[
+      {hold:250,ms:700,hl:['legN','legF'],p:pose({head:[99,102],sh:[105,117],hip:[130,160],eN:[95,142],hN:[88,166],kN:[157,131],fN:[190,152]})},
+      {hold:250,ms:700,hl:['legN','legF'],p:pose({head:[93,108],sh:[100,122],hip:[130,160],eN:[93,145],hN:[88,166],kN:[167,152],fN:[205,146]})}
+    ]
+  },
+  'bear-toe-taps':{
+    name:'Bear stance toe taps',category:'Core',
+    summary:'Hold a hovering bear stance and tap each foot with the opposite hand.',
+    steps:[
+      'Get on hands and knees: hands under shoulders, knees under hips, toes tucked under.',
+      'Lift your knees a few centimetres off the floor. This is the bear stance; hold it for the whole set.',
+      'Bring one foot forward under your body and reach the opposite hand back to tap it.',
+      'Put hand and foot back down, then switch sides.'
+    ],
+    cues:[
+      'Keep your back flat and your hips level, as if balancing a glass on your lower back.',
+      'Knees stay hovering the entire time, including between taps.',
+      'Slow is fine. The hold is the hard part.'
+    ],
+    dose:'Alternate sides each rep.',
+    note:'This one is my best reading from a single frame. If the reel shows a different tap, tell me and I’ll fix the card.',
+    still:1,
+    frames:[
+      {hold:200,ms:500,hl:[],p:BEAR},
+      {hold:300,ms:500,hl:['legN','armF'],p:pose({head:[171,111],sh:[156,120],hip:[110,118],eN:[160,145],hN:[162,168],kN:[140,140],fN:[120,160],eF:[142,146],hF:[125,158],kF:[119,154],fF:[83,164]})},
+      {hold:200,ms:500,hl:[],p:BEAR},
+      {hold:300,ms:500,hl:['legF','armN'],p:pose({head:[171,111],sh:[156,120],hip:[110,118],eN:[140,147],hN:[122,160],kN:[114,157],fN:[78,167],eF:[166,142],hF:[167,165],kF:[145,137],fF:[125,157]})}
+    ]
+  },
+  'kick-throughs':{
+    name:'Kick throughs',category:'Core',
+    summary:'From a bear stance, lift one hand and thread the opposite leg through to the side.',
+    steps:[
+      'Start in the bear stance: hands and feet on the floor, knees hovering.',
+      'Lift one hand off the floor and turn your hips toward that side.',
+      'Thread the opposite leg underneath you and kick it out straight, letting your hip drop low.',
+      'Pull the leg back under you to the bear stance and repeat to the other side.'
+    ],
+    cues:[
+      'Push the floor away with the planted hand so your shoulder doesn’t sink.',
+      'Straighten the kicking leg fully and reach through the heel.',
+      'Get the path smooth first, then add speed.'
+    ],
+    dose:'Alternate sides each rep.',
+    still:1,
+    frames:[
+      {hold:200,ms:650,hl:[],p:BEAR},
+      {hold:350,ms:650,hl:['legN','armN'],p:pose({head:[137,95],sh:[132,112],hip:[130,150],kN:[168,147],fN:[206,142],eN:[154,96],hN:[176,88],eF:[120,140],hF:[112,168],kF:[97,150],fF:[62,167]})},
+      {hold:200,ms:650,hl:[],p:BEAR},
+      {hold:350,ms:650,hl:['legF','armF'],p:pose({head:[137,95],sh:[132,112],hip:[130,150],kF:[171,144],fF:[208,139],eF:[158,93],hF:[180,85],eN:[118,142],hN:[110,168],kN:[95,153],fN:[60,168]})}
+    ]
+  },
+  'single-leg-knee-drives':{
+    name:'Single leg knee drives',category:'Core',
+    summary:'Leaning back with both legs hovering, drive one knee to your chest and kick it back out.',
+    steps:[
+      'Sit and lean back to about 45°, arms reaching forward, both legs long and hovering just above the floor.',
+      'Drive one knee toward your chest, curling your upper body up slightly to meet it with your hands.',
+      'Kick that leg back out long. Neither foot touches the floor.',
+      'Do your reps on one leg, then switch.'
+    ],
+    cues:[
+      'The straight leg stays low and still. It’s working as hard as the moving one.',
+      'Round your upper back slightly instead of arching.',
+      'If your lower back lifts off, raise the straight leg a little higher.'
+    ],
+    dose:'One leg at a time. The timer tells you when to switch.',
+    switchSides:true,
+    still:1,
+    frames:[
+      {hold:200,ms:600,hl:['legN'],p:pose({head:[82,120],sh:[93,130],hip:[130,162],eN:[117,137],hN:[142,140],kN:[168,155],fN:[206,150]})},
+      {hold:250,ms:600,hl:['legN'],p:pose({head:[91,112],sh:[100,124],hip:[130,162],eN:[125,130],hN:[150,127],kN:[150,125],fN:[176,150],kF:[173,152],fF:[211,147]})}
+    ]
+  },
+
+  /* ---- stress release ---- */
+  'constructive-rest':{
+    name:'Constructive rest breathing',category:'Stress release',
+    summary:'Lie on your back, knees up, and breathe slowly with a long out-breath.',
+    script:[{text:'Breathe in… (4 s)',secs:4,tone:440},{text:'Breathe out slowly… (6 s)',secs:6,tone:330}],sync:true,
+    steps:[
+      'Lie on your back on the floor or bed. Bend your knees and put your feet flat, about hip-width apart.',
+      'Let your arms rest open at your sides, palms up.',
+      'Breathe in through your nose for about 4 seconds, then out slowly for about 6. The timer shows the pace.',
+      'On each out-breath, let your lower back and hips sink into the floor. Don’t press them down; just stop holding them up.'
+    ],
+    cues:[
+      'If your knees keep falling outward, let them lean together and rest on each other.',
+      'If counting feels stressful, just make each out-breath longer than the in-breath.',
+      'Feeling lightheaded? Breathe less deeply and keep the slow pace.'
+    ],
+    dose:'Breathe in 4 s, out 6 s: about 6 breaths a minute.',
+    story:[
+      'The position is called constructive rest. It comes from the Alexander Technique, where it’s a standard way to let go of excess muscle tension. With knees bent and feet flat, your lower back and hip flexors don’t have to hold anything up, so it’s a comfortable place to do nothing.',
+      'The part that does the work is the breathing. About six slow breaths a minute, with the out-breath longer than the in-breath, shifts your nervous system toward its rest-and-digest side. You can measure this as higher heart-rate variability. That’s why it can help you wind down before sleep, or calm down after a stressful day.'
+    ],
+    evidence:[
+      'The post this came from wraps it in claims that don’t hold up. “Neurologists call the psoas the fear muscle” traces back to The Psoas Book (1997), a somatic-education book, not to neurology. The idea that the psoas is the first muscle to tighten under stress and the last to let go has no research behind it. I couldn’t find any Zurich study of 200 insomniacs doing psoas release. The 34% and “half as many awakenings” figures look invented.',
+      'What does hold up is small studies on slow breathing before bed. In one, 14 people with insomnia did 20 minutes of paced breathing at bedtime and fell asleep faster and woke less, measured in a sleep lab. A 2026 systematic review found people reported better sleep after bedtime slow breathing, but sleep-lab measurements were inconclusive.',
+      'Bottom line: it’s a free, safe way to wind down, and the breathing is the part to take seriously. The 40 seconds in the post is short; the studies used 15–20 minutes. It won’t fix chronic insomnia. If sleep problems last for weeks, CBT for insomnia is the treatment with the strongest evidence.'
+    ],
+    sources:[
+      {label:'PainScience: the psoas mystique and where it came from',url:'https://www.painscience.com/articles/iliopsoas.php'},
+      {label:'Tsai et al. 2015: paced breathing for insomnia (Psychophysiology)',url:'https://hub.tmu.edu.tw/en/publications/efficacy-of-paced-breathing-for-insomnia-enhances-vagal-activity-/'},
+      {label:'Eide et al. 2026: slow breathing before bedtime, systematic review (Sleep Med Rev)',url:'https://doi.org/10.1016/j.smrv.2026.102284'},
+      {label:'Constructive rest, Alexander Technique',url:'https://alexandertechnique.com/ConstructiveRest'}
+    ],
+    still:0,
+    frames:[
+      {hold:0,ms:4000,hl:['legN','legF'],p:pose({head:[62,161],sh:[80,163],hip:[128,163],eN:[102,166],hN:[124,168],kN:[154,132],fN:[176,167]})},
+      {hold:0,ms:6000,hl:['legN','legF'],p:pose({head:[62,157],sh:[80,159],hip:[128,163],eN:[102,166],hN:[124,168],kN:[154,132],fN:[176,167]})}
+    ]
+  },
+  'leg-raises':{
+    name:'Leg raises',category:'Core',
+    summary:'Lying on your back, lift straight legs to vertical and lower them slowly.',
+    steps:[
+      'Lie on your back, arms by your sides with palms pressing lightly into the floor.',
+      'Keep your legs straight and together, heels just off the floor.',
+      'Lift your legs up until they point at the ceiling. At the top, let your hips curl a few centimetres off the floor.',
+      'Lower your legs slowly back down until your heels hover just above the floor, then go again.'
+    ],
+    cues:[
+      'The lowering is the hard part. Take about twice as long going down as going up.',
+      'If your lower back arches off the floor as the legs come down, stop the descent higher or bend your knees a little.',
+      'Use your stomach, not momentum, to curl the hips at the top.'
+    ],
+    dose:'One rep: up and back down.',
+    still:1,
+    frames:[
+      {hold:150,ms:800,hl:['legN','legF'],p:pose({head:[62,161],sh:[80,163],hip:[128,163],eN:[104,166],hN:[126,167],kN:[166,162],fN:[204,160]})},
+      {hold:200,ms:1200,hl:['legN','legF'],p:pose({head:[62,161],sh:[80,163],hip:[130,159],eN:[104,166],hN:[126,167],kN:[134,121],fN:[138,83]})}
+    ]
+  },
+  'mountain-climber-crosses':{
+    name:'Mountain climber crosses',category:'Core',
+    summary:'From a forearm plank, drive each knee across toward the opposite elbow, alternating.',
+    steps:[
+      'Start in a forearm plank: elbows under your shoulders, body in a straight line, up on your toes.',
+      'Drive one knee forward and across your body toward the opposite elbow.',
+      'Put that foot back and drive the other knee across to the other elbow.',
+      'Keep alternating at a steady rhythm.'
+    ],
+    cues:[
+      'Hips stay low and level. If they pop up toward the ceiling, slow down.',
+      'The twist comes from your waist; your shoulders stay still over your elbows.',
+      'The side-view animation can’t show the cross. The knee aims for the opposite elbow.'
+    ],
+    dose:'Alternate legs. 20 counts both sides together, 10 per leg.',
+    still:1,
+    frames:[
+      {hold:80,ms:300,hl:[],p:pose({head:[176,135],sh:[160,141],hip:[112,153],eN:[160,168],hN:[186,168],kN:[86,160],fN:[62,166]})},
+      {hold:120,ms:300,hl:['legN'],p:pose({head:[176,134],sh:[160,140],hip:[115,148],eN:[160,168],hN:[186,168],kN:[148,158],fN:[122,166],kF:[91,157],fF:[67,163]})},
+      {hold:80,ms:300,hl:[],p:pose({head:[176,135],sh:[160,141],hip:[112,153],eN:[160,168],hN:[186,168],kN:[86,160],fN:[62,166]})},
+      {hold:120,ms:300,hl:['legF'],p:pose({head:[176,134],sh:[160,140],hip:[115,148],eN:[160,168],hN:[186,168],kN:[86,160],fN:[62,166],kF:[153,155],fF:[127,163]})}
+    ]
+  },
+  'v-sits':{
+    name:'V-sits',category:'Core',
+    summary:'Seated with hands on the floor, lift your straight legs as high as you can and lower them.',
+    steps:[
+      'Sit with your legs straight out in front of you. Put your hands on the floor beside or slightly behind your hips.',
+      'Lean your upper body back a little and keep your chest lifted.',
+      'Keeping your legs straight and together, lift them as high as you can.',
+      'Lower them with control until your heels lightly touch the floor, then lift again.'
+    ],
+    cues:[
+      'Height comes from your stomach and hip flexors. Don’t rock back to fling the legs up.',
+      'Keep your knees straight even if that means the legs go a little lower.',
+      'Sit tall through the chest; a collapsed, rounded back makes it much harder.'
+    ],
+    dose:'One rep: legs up as high as possible and back down.',
+    still:1,
+    frames:[
+      {hold:150,ms:700,hl:['legN','legF'],p:pose({head:[114,100],sh:[118,116],hip:[130,163],eN:[122,140],hN:[124,166],kN:[168,164],fN:[206,164]})},
+      {hold:250,ms:800,hl:['legN','legF'],p:pose({head:[104,105],sh:[110,120],hip:[130,163],eN:[117,143],hN:[120,166],kN:[154,134],fN:[178,105]})}
+    ]
+  },
+  'windmills':{
+    name:'Windmills',category:'Core',
+    summary:'Lying with arms out wide and legs pointing up, lower both legs side to side like a windscreen wiper.',
+    steps:[
+      'Lie on your back with your arms straight out to the sides in a T, palms down.',
+      'Lift your legs together until they point at the ceiling.',
+      'Lower both legs to one side as far as you can while keeping both shoulders on the floor.',
+      'Bring them back up through the middle and lower them to the other side.'
+    ],
+    cues:[
+      'Your shoulders are the anchor. If the opposite shoulder lifts, don’t go so low.',
+      'Move slowly. The control on the way down is the exercise.',
+      'Too hard with straight legs? Bend your knees to 90° and do the same movement.'
+    ],
+    dose:'15 reps. Each side counts as one, so alternate.',
+    note:'This animation is viewed from your feet, so you can see the legs swing side to side.',
+    still:1,
+    frames:[
+      {hold:200,ms:900,hl:['legN','legF'],p:pose({head:[150,161],sh:[150,164],hip:[150,165],eN:[120,167],hN:[92,168],eF:[180,167],hF:[208,168],kN:[148,127],fN:[148,89],kF:[152,127],fF:[152,89]})},
+      {hold:250,ms:900,hl:['legN','legF'],p:pose({head:[150,161],sh:[150,164],hip:[150,165],eN:[120,167],hN:[92,168],eF:[180,167],hF:[208,168],kN:[181,147],fN:[213,129],kF:[184,150],fF:[216,132]})},
+      {hold:200,ms:900,hl:['legN','legF'],p:pose({head:[150,161],sh:[150,164],hip:[150,165],eN:[120,167],hN:[92,168],eF:[180,167],hF:[208,168],kN:[148,127],fN:[148,89],kF:[152,127],fF:[152,89]})},
+      {hold:250,ms:900,hl:['legN','legF'],p:pose({head:[150,161],sh:[150,164],hip:[150,165],eN:[120,167],hN:[92,168],eF:[180,167],hF:[208,168],kN:[116,150],fN:[84,132],kF:[119,147],fF:[87,129]})}
+    ]
+  },
+  'copenhagen-knee-drives':{
+    name:'Copenhagen plank knee drives',category:'Strength',
+    summary:'Side plank with your top foot on a bench, driving the bottom knee up and down.',
+    props:[{x:40,y:136,width:52,height:34}],
+    steps:[
+      'Lie on your side next to a bench, low wall or sofa. Put the inside of your top foot on it and your bottom hand (or forearm) on the floor under your shoulder.',
+      'Lift your hips so your body is a straight line. Your top leg is now holding you up.',
+      'Drive the bottom knee up toward the bench and your chest, then lower it again, keeping the hips up the whole time.',
+      'Switch sides halfway through.'
+    ],
+    cues:[
+      'Squeeze the top leg down into the bench. That squeeze is the exercise: it trains the inner thigh (adductors).',
+      'Keep your hips stacked and high; don\u2019t let them sag or roll backward.',
+      'Too hard? Put your top knee on the bench instead of your foot. A forearm instead of a hand is also easier.'
+    ],
+    dose:'Switch sides halfway. The timer tells you when.',
+    switchSides:true,
+    evidence:[
+      'The basic Copenhagen plank is one of the best-studied injury-prevention exercises there is. In a trial with 652 semi-professional footballers, teams who added just this one exercise had 41% lower odds of groin problems over a season than teams who trained as normal.',
+      'That evidence is for footballers and the standard version. The knee drive in this reel is a harder variation that adds hip-flexor work on the bottom leg.'
+    ],
+    sources:[
+      {label:'Har\u00f8y et al. 2019: the Adductor Strengthening Programme prevents groin problems (BJSM)',url:'https://doi.org/10.1136/bjsports-2017-098937'}
+    ],
+    note:'Drawn facing you, with the bench on the left.',
+    still:1,
+    frames:[
+      {hold:150,ms:600,hl:['legN'],p:pose({head:[190,106],sh:[176,114],hip:[126,126],eN:[178,141],hN:[180,168],eF:[158,104],hF:[140,118],kN:[100,130],fN:[74,134],kF:[102,142],fF:[77,150]})},
+      {hold:250,ms:600,hl:['legN','legF'],p:pose({head:[190,106],sh:[176,114],hip:[126,124],eN:[178,141],hN:[180,168],eF:[158,104],hF:[140,118],kN:[100,129],fN:[74,134],kF:[148,112],fF:[124,130]})}
+    ]
+  },
+  'kick-chambers':{
+    name:'Standing kick chambers',category:'Mobility',
+    summary:'Holding a support, lift your knee high in front, open it out to the side and extend the kick, then bring it back.',
+    props:[{x:200,y:10,width:7,height:160}],
+    steps:[
+      'Stand next to a post, wall or chair back and hold it with one hand. Keep the other fist up by your chin.',
+      'Lift the outside knee high in front of you.',
+      'Keeping the knee high, open it out to the side, turning your hip over as if winding up a roundhouse kick.',
+      'Extend the lower leg out in a slow, controlled kick, pull it back, close the knee to the front and lower it. Switch legs halfway.'
+    ],
+    cues:[
+      'Height comes from the hip. Keep your standing leg tall and don\u2019t lean away to cheat the knee higher.',
+      'Go slowly. Controlled range builds active hip mobility; swinging just uses momentum.',
+      'Pivot a little on the standing foot when the knee opens to the side.'
+    ],
+    dose:'Slow, continuous reps. Switch legs halfway.',
+    switchSides:true,
+    note:'Drawn facing you, so you can see the knee open out to the side.',
+    still:3,
+    frames:[
+      {hold:150,ms:450,hl:[],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[138,60],hN:[148,38],eF:[178,52],hF:[199,62],kN:[146,130],fN:[144,168],kF:[154,130],fF:[156,168]})},
+      {hold:150,ms:400,hl:['legN'],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[138,60],hN:[148,38],eF:[178,52],hF:[199,62],kN:[144,80],fN:[146,112],kF:[154,130],fF:[156,168]})},
+      {hold:150,ms:350,hl:['legN'],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[138,60],hN:[148,38],eF:[178,52],hF:[199,62],kN:[114,88],fN:[104,120],kF:[154,130],fF:[156,168]})},
+      {hold:250,ms:350,hl:['legN'],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[138,60],hN:[148,38],eF:[178,52],hF:[199,62],kN:[114,88],fN:[78,94],kF:[154,130],fF:[156,168]})},
+      {hold:100,ms:350,hl:['legN'],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[138,60],hN:[148,38],eF:[178,52],hF:[199,62],kN:[114,88],fN:[104,120],kF:[154,130],fF:[156,168]})},
+      {hold:100,ms:400,hl:['legN'],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[138,60],hN:[148,38],eF:[178,52],hF:[199,62],kN:[144,80],fN:[146,112],kF:[154,130],fF:[156,168]})}
+    ]
+  },
+  'frog-rocks':{
+    name:'Frog rocks',category:'Mobility',
+    summary:'On hands and knees with your knees wide, rock your hips back toward your heels and forward again.',
+    steps:[
+      'Kneel on a soft surface and spread your knees as wide as is comfortable. Turn your feet out so the insides of your feet and shins rest on the floor.',
+      'Put your hands on the floor under your shoulders.',
+      'Slowly rock your hips back toward your heels until you feel a stretch in your inner thighs, then rock forward again.',
+      'Each rep, try to sink a little deeper. Pause for a breath at the back.'
+    ],
+    cues:[
+      'Keep your back long and flat; the movement comes from the hips.',
+      'Ankles stay in line with your knees, not tucked in behind you.',
+      'A stretch is good. Pinching at the front of the hip means you\u2019ve gone too far.'
+    ],
+    dose:'Slow rocks, pausing at the back.',
+    note:'Drawn from the side. Your knees are out wide to the sides, which a side view can\u2019t show.',
+    still:1,
+    frames:[
+      {hold:200,ms:900,hl:[],p:pose({head:[182,116],sh:[166,122],hip:[126,140],eN:[168,145],hN:[170,168],kN:[128,166],fN:[114,160]})},
+      {hold:500,ms:900,hl:['legN','legF'],p:pose({head:[172,130],sh:[156,134],hip:[104,148],eN:[164,152],hN:[170,168],kN:[128,166],fN:[114,160]})}
+    ]
+  },
+  /* ---- foam roller ---- */
+  'roller-back-stretch':{
+    name:'Back stretch on the roller',category:'Foam roller',
+    summary:'Lying on your front with your hands on the roller, press down and slowly lift your chest.',
+    props:[{r:9,cx:226,cy:161,class:'roller'}],
+    steps:[
+      'Lie on your stomach with your arms straight out in front of you and your hands resting on the roller.',
+      'Press your hands down into the roller and slowly lift your chest up.',
+      'Feel the stretch along your back, then lower slowly and repeat.'
+    ],
+    cues:[
+      'Keep your neck long and look at the floor a little ahead of you.',
+      'It\u2019s fine if the roller rolls toward you a bit as you lift.',
+      'Keep your hips and legs relaxed on the floor.'
+    ],
+    dose:'Slow reps.',
+    still:1,
+    frames:[
+      {hold:300,ms:1100,hl:[],p:pose({head:[186,160],sh:[170,163],hip:[122,163],eN:[198,163],hN:[222,155],kN:[84,165],fN:[48,166]})},
+      {hold:500,ms:1100,hl:['torso'],p:pose({head:[180,130],sh:[164,140],hip:[122,163],eN:[194,148],hN:[220,154],kN:[84,165],fN:[48,166]})}
+    ]
+  },
+  'roller-hamstrings-calves':{
+    name:'Hamstrings & calves',category:'Foam roller',
+    summary:'Sitting with the roller under one leg, roll toward your buttock (hamstring) or your ankle (calf).',
+    props:[{r:9,cx:175,cy:161,class:'roller'}],
+    steps:[
+      'Sit with the roller under the back of one knee and your hands on the floor behind you.',
+      'Lift your hips and roll from the knee toward your buttock for the hamstring, or from the knee toward your ankle for the calf.',
+      'For more pressure, cross your other leg on top of the leg you\u2019re rolling.',
+      'Switch legs halfway.'
+    ],
+    cues:[
+      'Roll slowly and pause on tender spots for a couple of breaths.',
+      'Tender is fine. Sharp pain, tingling or numbness is not: ease off.',
+      'Don\u2019t roll directly on the back of the knee joint itself.'
+    ],
+    dose:'Switch legs halfway. The timer tells you when.',
+    switchSides:true,
+    evidence:[
+      'Foam rolling is popular, but its effects are small. A 2019 meta-analysis of 21 studies found that rolling before exercise slightly improved flexibility and sprint performance, and rolling after exercise slightly reduced muscle soreness. The effects on strength and jumping were negligible.',
+      'The authors concluded it makes more sense as a warm-up than as a recovery tool. Critics point out that the studies were small and measured different things, so treat rolling as something that feels good and loosens you up for a while, not as a fix.'
+    ],
+    sources:[
+      {label:'Wiewelhove et al. 2019: meta-analysis of foam rolling on performance and recovery (Frontiers in Physiology)',url:'https://doi.org/10.3389/fphys.2019.00376'},
+      {label:'PainScience: a critical take on that meta-analysis',url:'https://www.painscience.com/biblio/foam-rolling-science--a-predictably-inconclusive-garbage-in-garbage-out-meta-analysis.html'}
+    ],
+    still:0,
+    frames:[
+      {hold:200,ms:1300,hl:['legN'],p:pose({head:[106,104],sh:[110,120],hip:[124,150],eN:[104,144],hN:[98,168],kN:[162,151],fN:[200,156],kF:[146,124],fF:[162,166]})},
+      {hold:200,ms:1300,hl:['legN'],p:pose({head:[122,104],sh:[124,120],hip:[140,150],eN:[112,142],hN:[98,168],kN:[178,151],fN:[214,156],kF:[160,124],fF:[170,166]})}
+    ]
+  },
+  'roller-front-thigh':{
+    name:'Front thighs & shins',category:'Foam roller',
+    summary:'Face down on your forearms with the roller under your thighs or shins, roll back and forth.',
+    props:[{r:9,cx:110,cy:161,class:'roller'}],
+    steps:[
+      'Lie on your front propped up on your forearms, with the roller under your thighs (or under your shins).',
+      'Using your arms, roll from the knee up toward your hips for the front of the thigh, or from the knee toward the ankle for the shins.',
+      'For more pressure, shift your weight onto one leg or cross the other leg on top.'
+    ],
+    cues:[
+      'Brace your stomach so your lower back doesn\u2019t sag.',
+      'Shins are sensitive. Go gently and stay on the muscle beside the shin bone, not on the bone itself.'
+    ],
+    dose:'Slow rolling. If you roll one leg at a time, switch halfway.',
+    still:0,
+    frames:[
+      {hold:200,ms:1300,hl:['legN','legF'],p:pose({head:[190,134],sh:[172,140],hip:[124,150],eN:[176,168],hN:[200,168],kN:[88,155],fN:[52,160]})},
+      {hold:200,ms:1300,hl:['legN','legF'],p:pose({head:[174,138],sh:[156,144],hip:[108,152],eN:[162,168],hN:[186,168],kN:[72,157],fN:[42,162]})}
+    ]
+  },
+  'roller-sit-ups':{
+    name:'Sit-ups with the roller',category:'Foam roller',
+    summary:'Lying with knees bent and the roller under your thighs for support, curl up to sitting.',
+    props:[{r:9,cx:132,cy:158,class:'roller'}],
+    steps:[
+      'Lie on your back with your knees bent so your legs are at about 45\u00b0, feet firmly on the floor.',
+      'Place the roller under your thighs, just in front of your buttocks, as support.',
+      'Curl up from lying to sitting, then roll back down with control.',
+      'Do a few reps, rest for a moment and continue.'
+    ],
+    cues:[
+      'Breathe out on the way up.',
+      'Keep your feet planted the whole time.',
+      'Arms across your chest or hands lightly by your ears. Don\u2019t pull on your neck.'
+    ],
+    dose:'A few reps, a short rest, repeat.',
+    still:1,
+    frames:[
+      {hold:200,ms:900,hl:['torso'],p:pose({head:[56,160],sh:[72,163],hip:[120,163],eN:[92,150],hN:[82,152],kN:[146,132],fN:[168,167]})},
+      {hold:150,ms:900,hl:['torso'],p:pose({head:[146,104],sh:[138,118],hip:[120,163],eN:[128,138],hN:[146,130],kN:[146,132],fN:[168,167]})}
+    ]
+  },
+  'roller-back-mobility':{
+    name:'Back mobility on the roller',category:'Foam roller',
+    summary:'Lie along the roller with feet on the floor and rock gently to let your back muscles relax.',
+    props:[{x:62,y:150,width:72,height:18,rx:9,class:'roller'}],
+    steps:[
+      'Place the roller on the floor lengthwise and lie on it so it runs along your spine, from your tailbone to your head.',
+      'Put your feet flat and firmly on the floor with your knees bent.',
+      'Rock gently back and forth on the roller and let the tension in your back muscles release.'
+    ],
+    cues:[
+      'Rest your arms on the floor out to the sides for balance.',
+      'Keep the movement small and slow.',
+      'Your head should rest on the roller. If it hangs off the end, scoot down.'
+    ],
+    dose:'Gentle rocking for the time shown.',
+    note:'The packaging text says to lie along the roller, but its picture shows the roller across your upper back. Both are common: lying across it and rolling between your shoulder blades is a classic upper-back mobility move. I\u2019ve followed the text.',
+    still:0,
+    frames:[
+      {hold:200,ms:1200,hl:['torso'],p:pose({head:[58,144],sh:[76,146],hip:[124,148],eN:[92,160],hN:[100,168],kN:[152,126],fN:[170,167]})},
+      {hold:200,ms:1200,hl:['torso'],p:pose({head:[58,147],sh:[76,149],hip:[124,149],eN:[92,161],hN:[100,168],kN:[152,127],fN:[170,167]})}
+    ]
+  },
+  'roller-outer-thigh':{
+    name:'Outer thigh roll & leg lift',category:'Foam roller',
+    summary:'Side-lying with the roller under your hip: roll along the outer thigh, or lift the top leg high.',
+    props:[{r:9,cx:126,cy:161,class:'roller'}],
+    steps:[
+      'Lie on your side with the roller under your hip.',
+      'Support yourself firmly on your forearm, with your other hand on the floor in front of you.',
+      'Either roll back and forth along the outside of your thigh, or keep still and lift your top leg up to head height and lower it.',
+      'Switch sides halfway.'
+    ],
+    cues:[
+      'The outer thigh is often very tender to roll. Bend the top leg and put its foot on the floor in front of you to take some weight off.',
+      'When lifting, lead with the heel and keep your toes pointing forward rather than up.'
+    ],
+    dose:'Switch sides halfway. The timer tells you when.',
+    switchSides:true,
+    note:'Drawn facing you.',
+    still:1,
+    frames:[
+      {hold:200,ms:900,hl:[],p:pose({head:[190,132],sh:[174,142],hip:[126,150],eN:[176,168],hN:[198,166],eF:[150,150],hF:[150,166],kN:[90,158],fN:[54,164],kF:[92,153],fF:[56,158]})},
+      {hold:300,ms:900,hl:['legF'],p:pose({head:[190,132],sh:[174,142],hip:[126,150],eN:[176,168],hN:[198,166],eF:[150,150],hF:[150,166],kN:[90,158],fN:[54,164],kF:[100,126],fF:[74,102]})}
+    ]
+  },
+  'cyclic-sighing':{
+    name:'Cyclic sighing',category:'Stress release',
+    summary:'Two inhales through the nose, then one long, slow exhale through the mouth.',
+    script:[{text:'Inhale through your nose… (2 s)',secs:2,tone:440},{text:'Top up with one more short sniff (1 s)',secs:1,tone:520},{text:'Long, slow exhale through your mouth… (6 s)',secs:6,tone:330}],sync:true,
+    steps:[
+      'Sit or lie comfortably. Shoulders down, jaw loose.',
+      'Breathe in through your nose until your lungs feel mostly full.',
+      'Without breathing out, take one more short sniff in to top up your lungs completely.',
+      'Breathe out slowly through your mouth until your lungs feel empty. The out-breath is the longest part.',
+      'Repeat for 5 minutes. The timer paces you.'
+    ],
+    cues:[
+      'The exhale does the work. Make it unhurried, like letting air out of a balloon.',
+      'Lightheaded or tingly? Make the breaths smaller and keep the long exhale.',
+      'One or two sighs on their own also help in a stressful moment; the 5 minutes is the daily practice.'
+    ],
+    dose:'5 minutes a day.',
+    story:[
+      'A physiological sigh is something your body already does: a double inhale that reinflates the lungs, followed by a long exhale. People sigh spontaneously when stressed or relieved, and before falling asleep.',
+      'Doing it on purpose and repeatedly slows your breathing rate. Exhaling slowly is the phase of breathing that slows the heart, so a breathing pattern built around long exhales nudges your body toward calm.'
+    ],
+    evidence:[
+      'This comes from a Stanford randomized trial (Balban et al., 2023). Participants did 5 minutes a day for a month of cyclic sighing, box breathing, fast breathing with breath holds, or mindfulness meditation. Cyclic sighing gave the biggest improvement in daily mood and the biggest drop in resting breathing rate, more than meditation.',
+      'The limits are worth knowing. The trial was run remotely with about a hundred people, and no group showed changes in heart-rate variability, resting heart rate, sleep or long-term anxiety. So it reliably helps how you feel day to day, but it isn’t proven to change your stress physiology long term.'
+    ],
+    sources:[
+      {label:'Balban et al. 2023: brief structured respiration practices (Cell Reports Medicine)',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/'}
+    ],
+    still:2,
+    frames:[
+      {hold:0,ms:2000,hl:['torso'],p:pose({head:[127,96],sh:[127,113],hip:[130,163],eN:[140,138],hN:[160,153],kN:[165,158],fN:[135,166]})},
+      {hold:0,ms:1000,hl:['torso'],p:pose({head:[127,93],sh:[127,110],hip:[130,163],eN:[140,136],hN:[160,153],kN:[165,158],fN:[135,166]})},
+      {hold:0,ms:6000,hl:['torso'],p:pose({head:[127,91],sh:[127,108],hip:[130,163],eN:[140,135],hN:[160,153],kN:[165,158],fN:[135,166]})}
+    ]
+  },
+  'muscle-relaxation':{
+    name:'Progressive muscle relaxation',category:'Stress release',
+    summary:'Tense each muscle group hard for 5 seconds, then let it go for 15, from feet to face.',
+    script:PMR_SCRIPT,
+    steps:[
+      'Lie on your back with legs long and arms by your sides, or sit in a chair.',
+      'When the timer names a muscle group, tense just those muscles firmly for 5 seconds. Firm, not painful.',
+      'On the release tone, let go all at once and stay with the feeling of the muscles softening for 15 seconds.',
+      'Work through feet, calves, thighs, glutes, stomach, hands, arms, shoulders and face: about 3 minutes.'
+    ],
+    cues:[
+      'Let go suddenly, not gradually. The contrast between tense and released is the point.',
+      'If a muscle starts to cramp, especially feet and calves, tense more gently.',
+      'Skip any area that is injured or painful.'
+    ],
+    dose:'5 s tense, 15 s release, 9 muscle groups.',
+    story:[
+      'Progressive muscle relaxation was developed by the physician Edmund Jacobson in the 1920s and 30s. The idea is simple: most people can’t tell how tense they are, but anyone can feel the difference between a muscle they’ve just squeezed hard and the same muscle letting go.',
+      'Going through the body one group at a time teaches you what “released” feels like, and gives your mind a concrete task, which also keeps it from spinning.'
+    ],
+    evidence:[
+      'It’s one of the most-studied relaxation methods. A 2026 meta-analysis of 14 randomized trials (957 adults) found it clearly improved self-reported sleep quality. A separate review of 31 trials found improvements in sleep, anxiety and quality of life.',
+      'The caveats: results varied a lot between studies, many were in hospital patients rather than healthy people, and most measured how people felt rather than physiology. Treat it as a well-supported way to unwind, not a medical treatment.'
+    ],
+    sources:[
+      {label:'2026 meta-analysis: PMR and sleep quality in adults (Frontiers in Public Health)',url:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13489916/'}
+    ],
+    still:4,
+    frames:PMR_SCRIPT.filter((s,i)=>i%2===0).map(s=>({hold:1100,ms:0,hl:s.hl,p:PMR_POSE}))
+  },
+  'constructive-rest-guided':{
+    name:'Constructive rest with Alexander directions',category:'Stress release',
+    summary:'Lie in constructive rest while the timer gives you an Alexander Technique direction every 20 seconds.',
+    script:[
+      {text:'Let your neck be free.',secs:20,tone:392},
+      {text:'Let your head release away from your spine.',secs:20,tone:392},
+      {text:'Let your back lengthen and widen into the floor.',secs:20,tone:392},
+      {text:'Let your shoulders widen away from each other.',secs:20,tone:392},
+      {text:'Let your knees point up to the ceiling.',secs:20,tone:392},
+      {text:'Notice where your body touches the floor. Let it be supported.',secs:20,tone:392}
+    ],
+    steps:[
+      'Lie on your back, knees bent and feet flat. Put a paperback book or two under your head so your chin isn’t tipping up or tucked in.',
+      'Rest your hands on your stomach or let your arms lie open.',
+      'Each time you hear the soft tone, read or recall the new direction and simply think it. Don’t try to make it happen with your muscles.',
+      'Let your breathing do whatever it does. This one has no breathing pattern on purpose.'
+    ],
+    cues:[
+      'The directions are wishes, not commands. “Let your neck be free” means noticing and stopping unnecessary effort, not stretching.',
+      'If your mind wanders, that’s fine. The next tone brings you back.',
+      'Getting up: roll onto your side first, then push up with your arms.'
+    ],
+    dose:'10–20 minutes, ideally once a day.',
+    story:[
+      'The Alexander Technique was developed by F. M. Alexander, an actor who kept losing his voice and traced it to how he tensed his neck when speaking. Its core idea is that we carry habitual tension we don’t notice, and that we release it better by stopping the habit than by stretching or forcing.',
+      'In constructive rest, the floor takes your weight. The directions are the traditional phrases teachers use to help you notice and stop holding on: free neck, head away from the spine, back lengthening and widening.'
+    ],
+    evidence:[
+      'The best evidence for the Alexander Technique is for back pain. In a trial of 579 people with chronic back pain (ATEAM, BMJ 2008), one-to-one lessons reduced disability and days in pain a year later. Six lessons followed by an exercise program worked nearly as well as 24 lessons.',
+      'Two honest limits. Those results came from lessons with a teacher, which this timer doesn’t replace. And there’s little research on the technique for stress specifically. If this clicks for you, a handful of real lessons is the next step.'
+    ],
+    sources:[
+      {label:'Little et al. 2008: Alexander Technique lessons for back pain, ATEAM trial (BMJ)',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3272681'},
+      {label:'Constructive rest, Alexander Technique',url:'https://alexandertechnique.com/ConstructiveRest'}
+    ],
+    still:0,
+    frames:[
+      {hold:0,ms:4000,hl:[],p:pose({head:[62,161],sh:[80,163],hip:[128,163],eN:[102,166],hN:[124,168],kN:[154,132],fN:[176,167]})},
+      {hold:0,ms:6000,hl:[],p:pose({head:[62,158],sh:[80,160],hip:[128,163],eN:[102,166],hN:[124,168],kN:[154,132],fN:[176,167]})}
+    ]
+  },
+  /* ---- mobility ---- */
+  'lymphatic-hops':{
+    name:'Lymphatic hops',category:'Mobility',
+    summary:'Small, loose bounces on the balls of your feet with your arms hanging relaxed.',
+    view:VIEW_STAND,
+    steps:[
+      'Stand with your feet hip-width apart and your arms hanging loose.',
+      'Bounce lightly on the balls of your feet. Your heels barely touch down, or not at all.',
+      'Keep the knees soft and let your shoulders and arms jiggle. Small and relaxed, not big jumps.'
+    ],
+    cues:[
+      'Think of shaking off stiffness, not jumping for height.',
+      'Land quietly. If you can hear yourself thudding, make the bounces smaller.'
+    ],
+    dose:'Continuous for the time shown.',
+    note:'The name oversells it. Moving your muscles does help lymph fluid circulate, as any movement does, but there’s no evidence that hopping specifically “drains” anything. It’s a good, gentle wake-up for your calves and ankles.',
+    still:0,
+    frames:[
+      {hold:0,ms:230,hl:['legN','legF'],p:pose({head:[152,30],sh:[151,46],hip:[150,96],eN:[154,72],hN:[156,96],kN:[153,132],fN:[150,168]})},
+      {hold:0,ms:230,hl:['legN','legF'],p:pose({head:[152,22],sh:[151,38],hip:[150,88],eN:[154,64],hN:[157,87],kN:[151,125],fN:[150,162]})}
+    ]
+  },
+  'body-waves':{
+    name:'Body waves',category:'Mobility',
+    summary:'Reach tall, fold forward and roll back up through your spine in one smooth wave.',
+    view:VIEW_JUMP,
+    steps:[
+      'Stand tall with your arms reaching overhead.',
+      'Sweep your arms down and back as you bend your knees and fold your chest forward.',
+      'Push your hips forward and roll up through your spine: lower back, then mid back, then chest, with your head coming up last.',
+      'Finish tall with your arms overhead and flow straight into the next wave.'
+    ],
+    cues:[
+      'It should feel like a ripple, not three separate positions.',
+      'Keep it gentle in the morning; the range grows as you warm up.'
+    ],
+    dose:'Continuous, smooth waves.',
+    still:1,
+    frames:[
+      {hold:150,ms:700,hl:['torso'],p:pose({head:[154,26],sh:[152,42],hip:[150,92],eN:[154,15],hN:[157,-11],kN:[150,130],fN:[150,168]})},
+      {hold:100,ms:600,hl:['torso'],p:pose({head:[200,74],sh:[185,78],hip:[140,98],eN:[168,96],hN:[148,108],kN:[160,132],fN:[150,168]})},
+      {hold:0,ms:600,hl:['torso'],p:pose({head:[166,36],sh:[160,52],hip:[150,100],eN:[180,64],hN:[198,72],kN:[166,134],fN:[150,168]})}
+    ]
+  },
+  'golf-swings':{
+    name:'Golf swings',category:'Mobility',
+    summary:'Swing your arms together side to side like a golf swing, letting your hips and feet turn with you.',
+    view:VIEW_STAND,
+    steps:[
+      'Stand with your feet a bit wider than your hips, knees soft, arms hanging together in front of you.',
+      'Swing both arms up and back to one side, turning your chest and hips with them. Let the back heel lift.',
+      'Swing through to the other side, pivoting on the other foot.',
+      'Keep it loose and rhythmic, getting a little bigger with each swing.'
+    ],
+    cues:[
+      'Turn from your hips and upper back, not just your arms.',
+      'Let your feet pivot so your knees aren’t twisting.'
+    ],
+    dose:'Alternate sides continuously.',
+    note:'This animation is drawn facing you, so you can see the side-to-side swing.',
+    still:0,
+    frames:[
+      {hold:120,ms:550,hl:['armN','armF'],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[128,52],hN:[108,44],eF:[130,50],hF:[110,42],kN:[140,130],fN:[134,168],kF:[160,130],fF:[166,168]})},
+      {hold:0,ms:550,hl:['armN','armF'],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[150,78],hN:[150,112],eF:[152,76],hF:[152,110],kN:[140,130],fN:[134,168],kF:[160,130],fF:[166,168]})},
+      {hold:120,ms:550,hl:['armN','armF'],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[172,52],hN:[192,44],eF:[174,50],hF:[194,42],kN:[140,130],fN:[134,168],kF:[160,130],fF:[166,168]})},
+      {hold:0,ms:550,hl:['armN','armF'],p:pose({head:[150,26],sh:[150,42],hip:[150,92],eN:[150,78],hN:[150,112],eF:[152,76],hF:[152,110],kN:[140,130],fN:[134,168],kF:[160,130],fF:[166,168]})}
+    ]
+  },
+  'cossack-squats':{
+    name:'Cossack squats',category:'Mobility',
+    summary:'From a wide stance, sink into one leg while the other stays straight, then shift across.',
+    view:VIEW_STAND,
+    steps:[
+      'Stand with your feet very wide, toes turned out slightly.',
+      'Shift your weight to one side and bend that knee, sitting your hips down and back. The other leg stays straight with its toes pointing up.',
+      'Go as low as you can with your heel down, hands together in front of your chest for balance.',
+      'Push back through the middle and sink into the other side.'
+    ],
+    cues:[
+      'Keep the bent knee tracking over your toes.',
+      'It’s fine to only go halfway at first. Depth comes with practice.',
+      'Keep your chest up rather than folding over.'
+    ],
+    dose:'Alternate sides.',
+    note:'This animation is drawn facing you, so you can see the shift from side to side.',
+    still:1,
+    frames:[
+      {hold:100,ms:700,hl:['legN','legF'],p:pose({head:[150,42],sh:[150,58],hip:[150,108],eN:[136,74],hN:[150,84],eF:[164,72],hF:[150,82],kN:[127,138],fN:[105,168],kF:[173,138],fF:[195,168]})},
+      {hold:250,ms:700,hl:['legN'],p:pose({head:[124,72],sh:[122,88],hip:[118,138],eN:[108,102],hN:[124,106],eF:[136,100],hF:[124,104],kN:[104,140],fN:[105,168],kF:[156,153],fF:[195,168]})},
+      {hold:100,ms:700,hl:['legN','legF'],p:pose({head:[150,42],sh:[150,58],hip:[150,108],eN:[136,74],hN:[150,84],eF:[164,72],hF:[150,82],kN:[127,138],fN:[105,168],kF:[173,138],fF:[195,168]})},
+      {hold:250,ms:700,hl:['legF'],p:pose({head:[176,72],sh:[178,88],hip:[182,138],eN:[164,102],hN:[176,106],eF:[192,100],hF:[176,104],kN:[144,153],fN:[105,168],kF:[196,140],fF:[195,168]})}
+    ]
+  },
+  'worlds-greatest':{
+    name:'World’s greatest stretch',category:'Mobility',
+    summary:'Deep lunge, hand down inside the front foot, then rotate the other arm up to the sky.',
+    view:VIEW_LUNGE,
+    steps:[
+      'Step into a long lunge with your back knee off the ground, and put both hands on the floor inside your front foot.',
+      'Drop the inside elbow down toward the front foot’s instep and hold for a breath.',
+      'Put that hand back down, then rotate your chest open and reach the other arm straight up to the sky. Follow your hand with your eyes.',
+      'Bring the hand back down. Repeat a few times, then switch legs halfway.'
+    ],
+    cues:[
+      'Push the back heel away and squeeze that glute; you should feel the front of the back hip open.',
+      'The rotation comes from your upper back. Keep the hips square and low.',
+      'Breathe out as you reach up.'
+    ],
+    dose:'Switch legs halfway. The timer tells you when.',
+    switchSides:true,
+    still:3,
+    frames:[
+      {hold:200,ms:600,hl:[],p:pose({head:[184,108],sh:[168,112],hip:[120,128],eN:[168,138],hN:[170,166],eF:[172,136],hF:[174,164],kN:[156,132],fN:[160,168],kF:[88,146],fF:[55,166]})},
+      {hold:400,ms:600,hl:['armN'],p:pose({head:[180,118],sh:[164,122],hip:[120,130],eN:[156,148],hN:[170,164],eF:[172,144],hF:[174,164],kN:[156,132],fN:[160,168],kF:[88,147],fF:[55,166]})},
+      {hold:150,ms:700,hl:[],p:pose({head:[184,108],sh:[168,112],hip:[120,128],eN:[168,138],hN:[170,166],eF:[172,136],hF:[174,164],kN:[156,132],fN:[160,168],kF:[88,146],fF:[55,166]})},
+      {hold:600,ms:700,hl:['armF'],p:pose({head:[182,102],sh:[166,108],hip:[120,128],eN:[168,136],hN:[170,166],eF:[172,82],hF:[176,56],kN:[156,132],fN:[160,168],kF:[88,146],fF:[55,166]})}
+    ]
+  },
+  'deep-squat-good-morning':{
+    name:'Deep squat + good morning',category:'Mobility',
+    summary:'From a deep squat with hands down, straighten your legs into a hamstring fold, then stand tall and open your chest.',
+    view:VIEW_STAND,
+    steps:[
+      'Sink into a deep squat with your hands on the floor between your feet, chest up.',
+      'Keeping your hands low, straighten your legs and lift your hips. Your chest stays down and you feel the back of your legs.',
+      'Roll up to standing, put your hands behind your head and open your elbows and chest, looking slightly up.',
+      'Fold back down and sink into the squat again.'
+    ],
+    cues:[
+      'In the squat, keep heels down. Wider feet or turned-out toes make that easier.',
+      'In the fold, bend your knees as much as you need; the stretch is in the hamstrings, not the lower back.',
+      'Move slowly. This one is about range, not speed.'
+    ],
+    dose:'Slow, continuous reps.',
+    still:0,
+    frames:[
+      {hold:350,ms:900,hl:['legN','legF'],p:pose({head:[166,88],sh:[160,104],hip:[138,150],eN:[164,134],hN:[168,166],kN:[172,138],fN:[150,168]})},
+      {hold:350,ms:900,hl:['legN','legF'],p:pose({head:[196,128],sh:[186,116],hip:[140,96],eN:[186,140],hN:[184,162],kN:[147,132],fN:[150,168]})},
+      {hold:500,ms:900,hl:['torso'],p:pose({head:[156,25],sh:[152,42],hip:[150,92],eN:[172,30],hN:[146,24],eF:[174,28],hF:[148,22],kN:[150,130],fN:[150,168]})},
+      {hold:150,ms:900,hl:['legN','legF'],p:pose({head:[196,128],sh:[186,116],hip:[140,96],eN:[186,140],hN:[184,162],kN:[147,132],fN:[150,168]})}
+    ]
+  },
+  'straddles':{
+    name:'Straddles',category:'Mobility',
+    summary:'Sit with your legs wide and reach toward one foot, then the other.',
+    steps:[
+      'Sit tall with your legs straight and as wide as is comfortable, toes pointing up.',
+      'Turn your chest toward one leg and fold over it, reaching for your foot or shin.',
+      'Come back up through the middle and fold over the other leg.',
+      'Every few reps, walk your hands forward and fold down through the middle.'
+    ],
+    cues:[
+      'Hinge from your hips with a long back rather than rounding to get lower.',
+      'Bend your knees slightly if your lower back rounds a lot.',
+      'Breathe out as you fold; each breath lets you sink a little further.'
+    ],
+    dose:'Alternate sides, slowly.',
+    note:'This animation is drawn facing you, so you can see the wide legs.',
+    still:1,
+    frames:[
+      {hold:200,ms:800,hl:[],p:pose({head:[150,99],sh:[150,115],hip:[150,165],eN:[134,140],hN:[120,160],eF:[166,138],hF:[180,158],kN:[115,166],fN:[80,166],kF:[185,166],fF:[220,166]})},
+      {hold:600,ms:800,hl:['torso'],p:pose({head:[96,134],sh:[108,140],hip:[150,165],eN:[92,150],hN:[80,160],eF:[108,146],hF:[84,157],kN:[115,166],fN:[80,166],kF:[185,166],fF:[220,166]})},
+      {hold:200,ms:800,hl:[],p:pose({head:[150,99],sh:[150,115],hip:[150,165],eN:[134,140],hN:[120,160],eF:[166,138],hF:[180,158],kN:[115,166],fN:[80,166],kF:[185,166],fF:[220,166]})},
+      {hold:600,ms:800,hl:['torso'],p:pose({head:[204,134],sh:[192,140],hip:[150,165],eN:[194,146],hN:[218,157],eF:[210,150],hF:[222,160],kN:[115,166],fN:[80,166],kF:[185,166],fF:[220,166]})},
+      {hold:200,ms:800,hl:[],p:pose({head:[150,99],sh:[150,115],hip:[150,165],eN:[134,140],hN:[120,160],eF:[166,138],hF:[180,158],kN:[115,166],fN:[80,166],kF:[185,166],fF:[220,166]})},
+      {hold:600,ms:800,hl:['torso'],p:pose({head:[150,134],sh:[150,140],hip:[150,165],eN:[140,152],hN:[136,164],eF:[160,152],hF:[164,164],kN:[115,166],fN:[80,166],kF:[185,166],fF:[220,166]})}
+    ]
+  },
+  'back-rockers':{
+    name:'Back rockers',category:'Mobility',
+    summary:'Hug your knees and rock back onto your upper back, then forward again.',
+    steps:[
+      'Sit on the floor, knees bent up to your chest, and hug your shins.',
+      'Tuck your chin and round your back like a ball.',
+      'Rock back until your shoulders touch the floor and your feet swing over you.',
+      'Rock forward to sitting, nearly onto your feet, and keep rolling back and forth.'
+    ],
+    cues:[
+      'Stay round. A flat back makes the roll bumpy.',
+      'Roll onto your upper back and shoulders, never onto your neck.',
+      'Use a mat or soft ground; it’s a back massage, so it shouldn’t hurt.'
+    ],
+    dose:'Continuous rocking.',
+    still:1,
+    frames:[
+      {hold:100,ms:650,hl:['torso'],p:pose({head:[126,103],sh:[116,117],hip:[130,163],eN:[140,138],hN:[158,140],kN:[158,132],fN:[166,164]})},
+      {hold:150,ms:650,hl:['torso'],p:pose({head:[76,158],sh:[92,160],hip:[130,148],eN:[112,130],hN:[132,114],kN:[118,114],fN:[148,102]})}
+    ]
+  }
+};
+
+const CATEGORY_ORDER=['Strength','Core','Mobility','Foam roller','Stress release'];
+
+const fmtTime=s=>s>=60?(s%60?`${Math.floor(s/60)} min ${s%60} s`:`${s/60} min`):`${s} s`;
+
+const ROUTINES=[
+  {
+    id:'morning-15',section:'Workouts',
+    name:'Morning 15',
+    from:'demas_sb, “Every morning, 15 mins”',
+    moves:[{id:'push-ups',reps:15},{id:'squats',reps:20},{id:'sit-ups',reps:15},{id:'burpees',reps:10},{id:'plank',secs:45}],
+    defaults:{rounds:3,rest:0,roundRest:60},
+    fields:[['rounds','Rounds',1,10],['roundRest','Rest between rounds (s)',0,300],['rest','Rest between moves (s)',0,120]],
+    meta:s=>`${s.rounds} rounds of 5 moves, ${s.roundRest} s rest between rounds`,
+    note:'From the post: 3 rounds, 60 s rest, every morning for 30 days. Tap Done when you finish each set of reps.'
+  },
+  {
+    id:'core-routine',section:'Workouts',
+    name:'Core routine',
+    from:'gbaby00 & sean.rhodes, “core movements that make a difference”',
+    moves:['leg-kick-outs','bear-toe-taps','kick-throughs','single-leg-knee-drives'],
+    defaults:{work:30,rest:10,roundRest:60,rounds:5},
+    fields:[['work','Work per move (s)',5,300],['rest','Rest between moves (s)',0,120],['roundRest','Rest between rounds (s)',0,300],['rounds','Rounds',1,20]],
+    meta:s=>`${s.rounds} rounds of 4 moves, ${s.work} s each`,
+    note:'The reel says 5 rounds but doesn’t show reps or times. The timer settings are a starting point; change them to suit you.'
+  },
+  {
+    id:'floor-core',section:'Workouts',
+    name:'Floor core circuit',
+    from:'edliftsbig, “Try the vsits for sure”',
+    moves:[{id:'leg-raises',reps:10},{id:'mountain-climber-crosses',reps:20},{id:'v-sits',reps:10},{id:'windmills',reps:15}],
+    defaults:{rounds:3,rest:0,roundRest:60},
+    fields:[['rounds','Rounds',1,10],['roundRest','Rest between rounds (s)',0,300],['rest','Rest between moves (s)',0,120]],
+    meta:s=>`${s.rounds} rounds of 4 moves, ${s.roundRest} s rest between rounds`,
+    note:'From the reel: the four moves, repeat 3 times. It doesn’t say how long to rest, so the 60 s between rounds is my default. Tap Done after each set.'
+  },
+  {
+    id:'morning-mobility',section:'Mobility',
+    name:'Morning mobility',
+    from:'zaleparisino, “5 minutes to get your body feeling fresh”',
+    moves:[{id:'lymphatic-hops',secs:30},{id:'body-waves',secs:30},{id:'golf-swings',secs:30},{id:'cossack-squats',secs:30},{id:'worlds-greatest',secs:60},{id:'deep-squat-good-morning',secs:60},{id:'straddles',secs:60},{id:'back-rockers',secs:30}],
+    defaults:{rounds:1,rest:0,roundRest:0},
+    fields:[['rest','Rest between moves (s)',0,60],['rounds','Rounds',1,5]],
+    meta:s=>`8 moves, ${fmtTime(330*s.rounds+s.rest*7*s.rounds)}`,
+    note:'Times are from the reel and add up to five and a half minutes. No rest between moves: flow straight into the next one.'
+  },
+  {
+    id:'hip-strength-mobility',section:'Mobility',
+    name:'Hip strength & mobility',
+    from:'sebastian.rollan, \u201cHappy hips, happy life\u201d',
+    moves:[{id:'copenhagen-knee-drives',secs:60},{id:'kick-chambers',secs:60},{id:'frog-rocks',secs:60}],
+    defaults:{rounds:2,rest:15,roundRest:30},
+    fields:[['rounds','Rounds',1,6],['rest','Rest between moves (s)',0,120],['roundRest','Rest between rounds (s)',0,300]],
+    meta:s=>`3 moves, ${s.rounds} rounds, about ${fmtTime((180+s.rest*2)*s.rounds+s.roundRest*(s.rounds-1))}`,
+    note:'The reel only says \u201ca bunch\u201d, \u201ca ton\u201d and \u201creligiously\u201d, so the times and rounds are my defaults. The first two moves switch sides halfway.'
+  },
+  {
+    id:'foam-roller',section:'Foam roller',
+    name:'Foam roller basics',
+    credit:'From the instructions printed on your foam roller.',
+    moves:[{id:'roller-back-stretch',secs:45},{id:'roller-hamstrings-calves',secs:60},{id:'roller-front-thigh',secs:60},{id:'roller-sit-ups',secs:45},{id:'roller-back-mobility',secs:45},{id:'roller-outer-thigh',secs:60}],
+    defaults:{rounds:1,rest:10,roundRest:0},
+    fields:[['rest','Rest between moves (s)',0,60],['rounds','Rounds',1,4]],
+    meta:s=>`6 moves, about ${fmtTime((315+s.rest*5)*s.rounds)}`,
+    note:'The packaging gives no times, so these are my defaults. Rolling gives a small, short-lived boost in flexibility and a little less soreness, so it works best as a warm-up or a feel-good cool-down. The evidence is on the Hamstrings & calves card.'
+  },
+  {
+    id:'reset-breath',section:'Stress release',
+    name:'Reset breath',
+    credit:'Protocol from Balban et al. 2023 (Stanford): 5 minutes a day.',
+    moves:['cyclic-sighing'],
+    defaults:{work:300,rounds:1,rest:0,roundRest:0},
+    fields:[['work','Length (s)',30,1800]],
+    meta:s=>`One move, ${fmtTime(s.work)}`,
+    note:'The study used 5 minutes a day for a month. In through the nose, out through the mouth.'
+  },
+  {
+    id:'muscle-relaxation',section:'Stress release',
+    name:'Muscle relaxation',
+    credit:'Progressive muscle relaxation, after Edmund Jacobson.',
+    moves:['muscle-relaxation'],
+    defaults:{work:180,rounds:1,rest:0,roundRest:0},
+    fields:[['work','Length (s)',60,1800]],
+    meta:s=>`One move, ${fmtTime(s.work)}`,
+    note:'Nine muscle groups, 5 s tense and 15 s release each, takes 3 minutes. A longer timer starts the sequence again.'
+  },
+  {
+    id:'wind-down',section:'Stress release',
+    name:'Wind down',
+    from:'maythesciencebewithyou (the claims in the post are fact-checked on the move’s card)',
+    moves:['constructive-rest'],
+    defaults:{work:300,rounds:1,rest:0,roundRest:0},
+    fields:[['work','Length (s)',30,1800]],
+    meta:s=>`One move, ${fmtTime(s.work)}`,
+    note:'The post says 40 seconds. The breathing studies behind it used 15–20 minutes, so this starts at 5 minutes. Set it to what you’ll actually do.'
+  },
+  {
+    id:'guided-rest',section:'Stress release',
+    name:'Guided constructive rest',
+    credit:'Alexander Technique constructive rest with traditional directions.',
+    moves:['constructive-rest-guided'],
+    defaults:{work:600,rounds:1,rest:0,roundRest:0},
+    fields:[['work','Length (s)',120,2400]],
+    meta:s=>`One move, ${fmtTime(s.work)}`,
+    note:'Alexander teachers suggest 10–20 minutes. No breathing pattern here: a new direction every 20 seconds, and your breath does what it does.'
+  }
+];
+
+/* ---------- figure engine ---------- */
+const NS='http://www.w3.org/2000/svg';
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const lerp=(a,b,t)=>{const o={};for(const k in a)o[k]=[a[k][0]+(b[k][0]-a[k][0])*t,a[k][1]+(b[k][1]-a[k][1])*t];return o;};
+const add=(p,d)=>[p[0]+d[0],p[1]+d[1]];
+
+function sample(ex,t){
+  const F=ex.frames;let total=0;for(const f of F)total+=f.hold+f.ms;
+  let x=((t%total)+total)%total;
+  for(let i=0;i<F.length;i++){
+    const f=F[i],n=F[(i+1)%F.length];
+    if(x<f.hold)return{p:f.p,hl:f.hl};
+    x-=f.hold;
+    if(x<f.ms){const k=ease(x/f.ms);return{p:lerp(f.p,n.p,k),hl:k<.5?f.hl:n.hl};}
+    x-=f.ms;
+  }
+  return{p:F[0].p,hl:F[0].hl};
+}
+
+const figures=new Set();
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function makeFigure(id,opts={}){
+  const ex=EXERCISES[id];
+  const svg=el('svg',{viewBox:ex.view||VIEW_FLOOR,class:'fig',role:'img','aria-label':ex.name+' animation'});
+  svg.append(el('rect',{x:45,y:170,width:210,height:8,rx:4,class:'mat'}),el('line',{x1:115,y1:170,x2:115,y2:178,class:'seam'}),el('line',{x1:185,y1:170,x2:185,y2:178,class:'seam'}));
+  (ex.props||[]).forEach(r=>svg.append(r.r?el('circle',Object.assign({class:'mat'},r)):el('rect',Object.assign({rx:3,class:'mat'},r))));
+  const parts={};
+  for(const name of ['armF','legF','torso','armN','legN']){
+    const pl=el('polyline',{class:'limb'+(name.endsWith('F')?' far':'')});svg.append(pl);parts[name]=pl;
+  }
+  const head=el('circle',{r:9,class:'head'});svg.append(head);
+  const fig={svg,ex,parts,head,playing:!(opts.still||reduceMotion.matches),elapsed:(opts.offset||0),last:null};
+  fig.draw=function(s){
+    const p=s.p,pts=a=>a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+    parts.torso.setAttribute('points',pts([p.head,p.sh,p.hip]));
+    parts.armN.setAttribute('points',pts([p.sh,p.eN,p.hN]));
+    parts.legN.setAttribute('points',pts([p.hip,p.kN,p.fN]));
+    parts.armF.setAttribute('points',pts([add(p.sh,D),p.eF,p.hF]));
+    parts.legF.setAttribute('points',pts([add(p.hip,D),p.kF,p.fF]));
+    head.setAttribute('cx',p.head[0].toFixed(1));head.setAttribute('cy',p.head[1].toFixed(1));
+    for(const k of ['armN','legN','armF','legF','torso'])parts[k].classList.toggle('hl',s.hl.includes(k));
+  };
+  fig.showStill=function(){const f=ex.frames[ex.still||0];fig.draw({p:f.p,hl:f.hl});};
+  if(fig.playing)fig.draw(sample(ex,fig.elapsed));else fig.showStill();
+  figures.add(fig);
+  return fig;
+}
+function loop(now){
+  for(const f of figures){
+    if(!f.svg.isConnected){figures.delete(f);continue;}
+    if(!f.playing){f.last=null;continue;}
+    if(f.last!=null)f.elapsed+=now-f.last;
+    f.last=now;
+    f.draw(sample(f.ex,f.elapsed));
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- settings (per routine) ---------- */
+const STORE='bodus.settings.v2';
+let ALL={};
+try{ALL=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch(e){ALL={};}
+try{const old=JSON.parse(localStorage.getItem('bodus.settings')||'null');if(old&&!ALL['core-routine'])ALL['core-routine']=old;}catch(e){}
+function settingsFor(r){return Object.assign({},r.defaults,ALL[r.id]||{});}
+function saveSetting(r,k,v){ALL[r.id]=Object.assign({},ALL[r.id]||{},{[k]:v});try{localStorage.setItem(STORE,JSON.stringify(ALL));}catch(e){}}
+function spec(r,s,i){const m=r.moves[i];return typeof m==='string'?{id:m,secs:s.work}:m;}
+
+/* ---------- home ---------- */
+function h(tag,props={},...kids){const e=document.createElement(tag);for(const k in props){if(k==='class')e.className=props[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k]);}for(const c of kids)if(c!=null)e.append(c);return e;}
+
+const SECTIONS=['Workouts','Mobility','Foam roller','Stress release','All moves'];
+let TAB='Workouts';
+try{const t=localStorage.getItem('bodus.tab');if(SECTIONS.includes(t))TAB=t;}catch(e){}
+
+function renderTabs(){
+  const nav=document.getElementById('tabs');nav.innerHTML='';
+  SECTIONS.forEach(sec=>{
+    const n=sec==='All moves'?Object.keys(EXERCISES).length:ROUTINES.filter(r=>r.section===sec).length;
+    nav.append(h('button',{class:'tab'+(sec===TAB?' on':''),role:'tab','aria-selected':String(sec===TAB),onclick:()=>{
+      TAB=sec;try{localStorage.setItem('bodus.tab',sec);}catch(e){}
+      renderHome();window.scrollTo(0,0);
+    }},sec,h('span',{class:'count'},String(n))));
+  });
+}
+function routineCard(r){
+  const s=settingsFor(r),first=spec(r,s,0).id;
+  return h('div',{class:'rcard'},
+    h('button',{class:'rbody',onclick:()=>openRoutine(r)},
+      h('div',{class:'rthumb'},makeFigure(first,{still:true}).svg),
+      h('div',{},h('b',{},r.name),h('span',{},r.meta(s)))),
+    h('button',{class:'rstart',onclick:()=>startWorkout(r),'aria-label':'Start '+r.name},'Start'));
+}
+function renderHome(){
+  renderTabs();
+  const p=document.getElementById('panel');p.innerHTML='';
+  if(TAB!=='All moves'){
+    const list=ROUTINES.filter(r=>r.section===TAB);
+    list.forEach(r=>p.append(routineCard(r)));
+    if(!list.length)p.append(h('p',{class:'empty'},'Nothing here yet.'));
+    return;
+  }
+  const cats={};
+  for(const id in EXERCISES)(cats[EXERCISES[id].category]=cats[EXERCISES[id].category]||[]).push(id);
+  const order=CATEGORY_ORDER.filter(c=>cats[c]).concat(Object.keys(cats).filter(c=>!CATEGORY_ORDER.includes(c)));
+  for(const c of order){
+    p.append(h('h3',{},`${c} (${cats[c].length})`));
+    const g=h('div',{class:'tiles'});
+    cats[c].forEach(id=>g.append(h('button',{class:'tile',onclick:()=>openDetail(id)},h('div',{class:'thumb'},makeFigure(id,{still:true}).svg),h('b',{},EXERCISES[id].name))));
+    p.append(g);
+  }
+}
+
+function openRoutine(r){
+  const box=document.getElementById('routine-inner');box.innerHTML='';
+  const s=settingsFor(r);
+  const meta=h('p',{class:'meta'},r.meta(s));
+  const ol=h('ol',{class:'moves'});
+  r.moves.forEach((m,i)=>{
+    const sp=spec(r,s,i),ex=EXERCISES[sp.id];
+    const dose=sp.reps?`${sp.reps} reps. `:(typeof m==='string'?'':`${fmtTime(sp.secs)}. `);
+    ol.append(h('li',{},h('button',{class:'move',onclick:()=>openDetail(sp.id,r)},makeFigure(sp.id,{offset:i*400}).svg,h('div',{},h('b',{},ex.name),h('span',{},dose+ex.summary)))));
+  });
+  const field=([key,label,min,max])=>{
+    const inp=h('input',{type:'number',inputmode:'numeric',min,max,value:s[key]});
+    inp.addEventListener('change',()=>{let v=parseInt(inp.value,10);if(isNaN(v))v=r.defaults[key];v=Math.max(min,Math.min(max,v));inp.value=v;saveSetting(r,key,v);meta.textContent=r.meta(settingsFor(r));renderHome();});
+    return h('label',{},label,inp);
+  };
+  const back=h('button',{class:'link',onclick:()=>closeOverlay(document.getElementById('routine'))},'Back');
+  box.append(
+    h('div',{class:'topbar'},back,h('span',{class:'meta'},r.section)),
+    h('h2',{id:'r-name'},r.name),meta,ol,
+    h('button',{class:'btn',onclick:()=>startWorkout(r)},'Start'),
+    h('p',{class:'note'},r.note),
+    h('details',{class:'settings'},h('summary',{},'Timer settings'),
+      h('div',{class:'grid2'},...r.fields.map(field)),
+      h('p',{class:'note'},'Beeps are muted when your iPhone is on silent.')),
+    h('p',{class:'source'},r.credit||`From the post by ${r.from}.`)
+  );
+  openOverlay(document.getElementById('routine'));
+  back.focus();
+}
+
+/* ---------- detail ---------- */
+const focusStack=[];
+function openOverlay(o){focusStack.push(document.activeElement);o.classList.add('open');document.body.style.overflow='hidden';o.scrollTop=0;}
+function closeOverlay(o){if(!o.classList.contains('open'))return;o.classList.remove('open');if(!document.querySelector('.overlay.open'))document.body.style.overflow='';const f=focusStack.pop();if(f&&f.isConnected)f.focus();}
+
+function openDetail(id,routine){
+  const ex=EXERCISES[id],box=document.getElementById('detail-inner');box.innerHTML='';
+  const fig=makeFigure(id);
+  const play=h('button',{class:'play'},fig.playing?'Pause':'Play');
+  play.addEventListener('click',()=>{fig.playing=!fig.playing;if(!fig.playing)fig.showStill();play.textContent=fig.playing?'Pause':'Play';});
+  const from=routine||ROUTINES.find(r=>r.moves.some(m=>(typeof m==='string'?m:m.id)===id));
+  const back=h('button',{class:'link',onclick:()=>closeOverlay(document.getElementById('detail'))},'Back');
+  box.append(
+    h('div',{class:'topbar'},back,h('span',{class:'meta'},ex.category)),
+    h('div',{class:'stage'},fig.svg,play),
+    h('h2',{id:'d-name'},ex.name),
+    h('p',{class:'meta'},ex.dose),
+    ex.story?h('h3',{},'What it does'):null,
+    ...(ex.story||[]).map(t=>h('p',{},t)),
+    h('h3',{},'How to do it'),
+    h('ol',{},...ex.steps.map(s=>h('li',{},s))),
+    h('h3',{},'Watch for'),
+    h('ul',{},...ex.cues.map(s=>h('li',{},s))),
+    ex.evidence?h('h3',{},'What the evidence says'):null,
+    ...(ex.evidence||[]).map(t=>h('p',{},t)),
+    ex.sources?h('ul',{class:'sources'},...ex.sources.map(s=>h('li',{},h('a',{href:s.url,target:'_blank',rel:'noopener'},s.label)))):null,
+    ex.note?h('div',{class:'callout'},ex.note):null,
+    from?h('p',{class:'source'},from.credit?`${from.credit} Instructions written up by Claude from the sources above.`:`From the post by ${from.from}. The instructions are my write-up from the post and screenshots.`):null
+  );
+  openOverlay(document.getElementById('detail'));
+  back.focus();
+}
+
+/* ---------- audio & wake lock ---------- */
+let AC=null;
+function ensureAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null;}}
+function beep(freq=880,dur=.12,vol=.35){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(vol,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+dur+.02);}catch(e){}}
+let wake=null;
+async function requestWake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen');}catch(e){wake=null;}}
+document.addEventListener('visibilitychange',()=>{if(W&&document.visibilityState==='visible')requestWake();});
+
+function flash(text){const f=document.getElementById('flash');f.textContent=text;f.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('show'),1400);}
+
+/* ---------- workout ---------- */
+let W=null,timer=null;
+const curSpec=()=>spec(W.r,W.S,W.i);
+const curEx=()=>EXERCISES[curSpec().id];
+
+function startWorkout(r){
+  ensureAudio();requestWake();
+  W={r,S:settingsFor(r),round:1,i:0,phase:'ready',left:5,total:5,running:true,last:Date.now(),switched:false,lastSec:null,figId:null,fig:null,scriptStep:null};
+  buildWorkout();
+  openOverlay(document.getElementById('workout'));
+  clearInterval(timer);timer=setInterval(tick,200);
+  renderW();
+}
+function setPhase(ph,secs){W.phase=ph;W.left=W.total=secs;W.switched=false;W.lastSec=null;W.scriptStep=null;}
+function startWork(){const sp=curSpec();if(sp.reps)setPhase('work',null);else setPhase('work',sp.secs);}
+function advance(){
+  const n=W.r.moves.length,S=W.S;
+  if(W.phase==='done')return;
+  if(W.phase!=='work'){startWork();}
+  else if(W.i<n-1){W.i++;S.rest>0?setPhase('rest',S.rest):startWork();}
+  else if(W.round<S.rounds){W.round++;W.i=0;S.roundRest>0?setPhase('roundrest',S.roundRest):startWork();}
+  else{W.phase='done';W.running=false;beep(660,.2);setTimeout(()=>beep(990,.4),220);renderW();return;}
+  beep(W.phase==='work'?990:520,.25);
+  W.running=true;W.last=Date.now();
+  renderW();
+}
+function previous(){
+  const n=W.r.moves.length;
+  const restart=W.phase==='work'&&W.total!=null&&W.left<W.total-3;
+  if(!restart){
+    if(W.i>0)W.i--;
+    else if(W.round>1){W.round--;W.i=n-1;}
+  }
+  startWork();W.running=true;W.last=Date.now();renderW();
+}
+function tick(){
+  if(!W)return;
+  const now=Date.now();
+  if(W.running&&W.phase!=='done'&&W.left!=null){
+    W.left-=(now-W.last)/1000;
+    const s=Math.ceil(W.left);
+    const ex=curEx();
+    if(!(W.phase==='work'&&ex.script)&&s!==W.lastSec){W.lastSec=s;if(s<=3&&s>0)beep(660,.08);}
+    if(W.phase==='work'&&ex.switchSides&&!W.switched&&W.left<=W.total/2){W.switched=true;beep(880,.2);flash('Switch legs');}
+    if(W.phase==='work'&&ex.script)runScript(ex);
+    if(W.left<=0){advance();}
+  }
+  W.last=now;
+  renderClock();
+}
+const manualFig=ex=>!!ex.script&&(ex.sync||ex.script.some(st=>st.hl));
+function runScript(ex){
+  const S=ex.script,total=S.reduce((a,st)=>a+st.secs,0),el=Math.max(0,W.total-W.left),c=el%total;
+  let acc=0,idx=0;
+  for(;idx<S.length-1;idx++){if(c<acc+S[idx].secs)break;acc+=S[idx].secs;}
+  const st=S[idx];
+  if(W.fig&&manualFig(ex)){
+    if(ex.sync)W.fig.draw(sample(ex,c*1000));
+    else W.fig.draw({p:ex.frames[0].p,hl:st.hl||[]});
+  }
+  if(idx!==W.scriptStep){W.scriptStep=idx;WEL.cue.textContent=st.text;if(st.tone)beep(st.tone,.35,.12);}
+}
+let WEL={};
+function buildWorkout(){
+  const box=document.getElementById('wo-inner');box.innerHTML='';
+  WEL.round=h('span',{class:'wo-round'});
+  WEL.phase=h('p',{class:'phase'});
+  WEL.stage=h('div',{class:'stage'});
+  WEL.name=h('h2',{});
+  WEL.cue=h('p',{class:'cue','aria-live':'polite'});
+  WEL.clock=h('div',{class:'clock'});
+  WEL.unit=h('p',{class:'unit'});
+  WEL.barI=h('i');WEL.bar=h('div',{class:'bar'},WEL.barI);
+  WEL.back=h('button',{class:'btn quiet',onclick:previous},'Back');
+  WEL.pause=h('button',{class:'btn',onclick:()=>{if(W.phase==='done'){endWorkout();return;}if(W.phase==='work'&&W.left==null){advance();return;}W.running=!W.running;W.last=Date.now();renderW();}},'Pause');
+  WEL.next=h('button',{class:'btn quiet',onclick:advance},'Skip');
+  box.append(
+    h('div',{class:'topbar'},h('button',{class:'link',onclick:endWorkout},'End'),WEL.round),
+    WEL.phase,WEL.stage,WEL.name,WEL.cue,WEL.clock,WEL.unit,WEL.bar,
+    h('div',{class:'controls'},WEL.back,WEL.pause,WEL.next));
+}
+function renderW(){
+  const n=W.r.moves.length,ex=curEx(),sp=curSpec(),S=W.S;
+  WEL.round.textContent=W.phase==='done'?'Finished':(S.rounds>1?`Round ${W.round} of ${S.rounds}`:W.r.name);
+  const labels={ready:'Get ready',work:n>1?`Move ${W.i+1} of ${n}`:'',rest:'Rest. Next up:',roundrest:`Round break. Round ${W.round} starts with:`,done:S.rounds>1?`All ${S.rounds} rounds done`:'Done'};
+  WEL.phase.textContent=labels[W.phase];
+  if(W.figId!==sp.id){
+    WEL.stage.innerHTML='';
+    W.fig=makeFigure(sp.id,{still:manualFig(ex)});
+    WEL.stage.append(W.fig.svg);W.figId=sp.id;
+  }
+  if(manualFig(ex)&&W.phase!=='work'&&W.fig)W.fig.showStill();
+  WEL.name.textContent=W.phase==='done'?'Nice work.':ex.name;
+  if(!(ex.script&&W.phase==='work'))WEL.cue.textContent=W.phase==='done'?'':ex.dose;
+  const repsWork=W.phase==='work'&&W.left==null;
+  WEL.pause.textContent=W.phase==='done'?'Close':repsWork?'Done':(W.running?'Pause':'Resume');
+  WEL.next.textContent=repsWork?'Skip':'Skip';
+  WEL.back.disabled=WEL.next.disabled=W.phase==='done';
+  renderClock();
+}
+function renderClock(){
+  if(!W)return;
+  if(W.phase==='done'){WEL.clock.textContent='✓';WEL.unit.textContent='';WEL.barI.style.width='100%';WEL.bar.style.visibility='visible';return;}
+  if(W.phase==='work'&&W.left==null){
+    WEL.clock.textContent=curSpec().reps;WEL.unit.textContent='reps. Tap Done when you finish.';WEL.bar.style.visibility='hidden';return;
+  }
+  WEL.bar.style.visibility='visible';
+  const s=Math.max(0,Math.ceil(W.left));
+  WEL.clock.textContent=s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:s;
+  WEL.unit.textContent=s>=60?'':'seconds';
+  WEL.barI.style.width=(100*(1-Math.max(0,W.left)/W.total)).toFixed(1)+'%';
+}
+function endWorkout(){
+  clearInterval(timer);W=null;
+  try{wake&&wake.release();}catch(e){}wake=null;
+  closeOverlay(document.getElementById('workout'));
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(document.getElementById('workout').classList.contains('open'))endWorkout();
+  else if(document.getElementById('detail').classList.contains('open'))closeOverlay(document.getElementById('detail'));
+  else if(document.getElementById('routine').classList.contains('open'))closeOverlay(document.getElementById('routine'));
+});
+
+renderHome();
+</script>
+</body>
+</html>
